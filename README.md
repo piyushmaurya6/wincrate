@@ -5,6 +5,7 @@
 <br>
 
 [![Release](https://img.shields.io/github/v/release/piyushmaurya6/wincrate?style=flat-square&label=Release&color=B53E19)](https://github.com/piyushmaurya6/wincrate/releases/latest)
+[![Live Website](https://img.shields.io/badge/Website-Live%20Showcase-B53E19?style=flat-square&logo=googlechrome&logoColor=white)](https://piyushmaurya6.github.io/wincrate/)
 [![CI](https://img.shields.io/github/actions/workflow/status/piyushmaurya6/wincrate/ci.yml?branch=main&style=flat-square&label=Windows%20CI&color=1A5432)](https://github.com/piyushmaurya6/wincrate/actions/workflows/ci.yml)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-ECEAE4?style=flat-square&labelColor=191917)](https://github.com/piyushmaurya6/wincrate)
 [![Zero Target Runtime](https://img.shields.io/badge/Target%20PC%20Dependencies-Zero%20(Built--in%20.NET%204.x)-F6E6DF?style=flat-square&labelColor=191917)](https://github.com/piyushmaurya6/wincrate#architecture--binary-format)
@@ -12,7 +13,7 @@
 
 **Inspect any software already installed on your Windows PC and press it into a standalone, zero-dependency `<App>_Setup.exe` you can copy to another PC offline.**
 
-[Download Standalone `.exe`](#-download-for-windows-zero-python-required) · [How It Works](#architecture--binary-format) · [Similar Tools Comparison](#why-wincrate--ecosystem-comparison) · [Silent CLI Flags](#silent--automated-install-flags) · [Build from Source](#development--building-from-source)
+[Live Website](https://piyushmaurya6.github.io/wincrate/) · [Launch Video](#-launch-video) · [Download Standalone `.exe`](#-download-for-windows-zero-python-required) · [How It Works](#architecture--binary-format) · [Similar Tools Comparison](#why-wincrate--ecosystem-comparison) · [Silent CLI Flags](#silent--automated-install-flags) · [Build from Source](#development--building-from-source)
 
 </div>
 
@@ -34,6 +35,19 @@ On Android, utilities like **APK Extractor** let you grab an already-installed a
 <div align="center">
   <img src="docs/assets/screenshot-workbench.png" alt="WinCrate 3-Column Shell Command Board" width="100%">
   <p><em>WinCrate's 3-column command board: scanned Windows applications on the left, live footprint &amp; AppData/Registry ledger in the center, and ready-to-share Setup <code>.exe</code> packages on the right.</em></p>
+</div>
+
+---
+
+## Launch Video
+
+<div align="center">
+  <a href="https://piyushmaurya6.github.io/wincrate/#film">
+    <img src="docs/media/wincrate-demo.gif" alt="WinCrate Launch Video Preview" width="92%" />
+  </a>
+  <p>
+    <sub><b>Full Launch Film (with Audio &amp; Subtitles):</b> <a href="https://piyushmaurya6.github.io/wincrate/#film">Watch on Live Website</a> · <a href="https://github.com/piyushmaurya6/wincrate/releases/latest/download/wincrate-launch.mp4">Download 1080p MP4 (<code>wincrate-launch.mp4</code>)</a></sub>
+  </p>
 </div>
 
 ---

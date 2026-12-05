@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WinCrate — Offline Windows Software Repackager</title>
+  <meta name="description" content="Inspect any software installed on your Windows PC and press it into a standalone, zero-dependency Setup .exe you can share offline." />
+  <link rel="icon" href="assets/hero-banner.svg" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #ECEAE4;
+      --card: #FFFFFF;
+      --ink: #191917;
+      --ink-2: #57534E;
+      --ink-3: #78716C;
+      --border: rgba(25, 25, 23, 0.10);
+      --border-strong: rgba(25, 25, 23, 0.20);
+      --accent: #B53E19;
+      --accent-hover: #993212;
+      --accent-soft: #F6E6DF;
+      --green: #1A5432;
+      --green-soft: #E3F1E8;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(25, 25, 23, 0.05), 0 12px 32px rgba(25, 25, 23, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(25, 25, 23, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(25, 25, 23, 0.028) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--ink);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: min(1160px, 92vw);
+      margin: 0 auto;
+    }
+
+    /* Sticky Header */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 248, 245, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(181, 62, 25, 0.28);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+    }
+
+    .nav-links a {
+      color: var(--ink-2);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 150ms ease;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 120ms ease, background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 22px;
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(181, 62, 25, 0.25);
+      font-size: 14.5px;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      height: 44px;
+      padding: 0 20px;
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      font-size: 14.5px;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 44px;
+      text-align: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(181, 62, 25, 0.22);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      max-width: 860px;
+      margin: 0 auto 18px;
+      color: var(--ink);
+    }
+
+    h1 span { color: var(--accent); }
+
+    .lead {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--ink-2);
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 42px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(14px);
+      animation: cardEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 75ms + 80ms);
+    }
+
+    @keyframes cardEnter {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .metric-card .kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .metric-card .title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .metric-card .desc {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .hero-banner-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    section { padding: 54px 0; }
+
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sec-head h2 {
+      font-size: clamp(24px, 3vw, 33px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .sec-head p {
+      color: var(--ink-2);
+      font-size: 15px;
+      margin-top: 4px;
+    }
+
+    /* Video Theater */
+    .video-shell {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #141412;
+      box-shadow: 0 24px 60px rgba(25, 25, 23, 0.16);
+    }
+
+    .video-shell video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #141412;
+    }
+
+    /* Interactive Tabs */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-pill {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .tab-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .tab-pill.active {
+      background: var(--ink);
+      color: #FAF8F5;
+      border-color: var(--ink);
+    }
+
+    .preview-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #FAF8F5;
+    }
+
+    .preview-caption {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    /* Engineering Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pillar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .pillar-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .pillar-card h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .pillar-card p {
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+      font-weight: 700;
+    }
+
+    tr.row-highlight {
+      background: #FFF9F6;
+      font-weight: 600;
+    }
+
+    .badge-yes {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* CLI Box */
+    .cli-box {
+      background: #181816;
+      color: #F4F2ED;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1px solid rgba(25, 25, 23, 0.25);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cli-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 0;
+    }
+
+    .cli-item > div {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cli-code {
+      font-size: 13px;
+      color: #FAF8F5;
+      overflow-x: auto;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .cli-comment {
+      font-size: 11.5px;
+      color: #A8A29E;
+      margin-bottom: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .copy-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FAF8F5;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* Download Grid */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .dl-box {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .dl-box h3 { font-size: 19px; font-weight: 700; }
+    .dl-box p { font-size: 14px; color: var(--ink-2); flex: 1; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--ink-3);
+      font-size: 13px;
+    }
+
+    footer a {
+      color: var(--ink-2);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .dl-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .metric-card { opacity: 1; transform: none; animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-mark">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </div>
+        <span>WinCrate</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#film">Launch Film</a>
+        <a href="#workbench">Workbench</a>
+        <a href="#architecture">Engineering</a>
+        <a href="#compare">Compare</a>
+        <a href="#cli">Silent CLI</a>
+        <a href="https://github.com/piyushmaurya6/wincrate">GitHub</a>
+      </nav>
+      <a class="btn btn-primary" style="height:36px;padding:0 15px;font-size:13px;" href="https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_1.0.0_Setup.exe">
+        Download v1.0.0
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-pill">v1.0.0 · Offline Windows Software Repackager · Zero Target Dependencies</div>
+      <h1>The offline <span>APK Extractor</span> for Windows desktop apps.</h1>
+      <p class="lead">
+        Inspect any software already installed on your PC and press it into a standalone, icon-stamped <code class="mono">&lt;App&gt;_Setup.exe</code> you can install offline on another machine — no original installer required.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_1.0.0_Setup.exe">
+          Download WinCrate_1.0.0_Setup.exe
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_Portable.exe">
+          Portable .exe (11.4 MB)
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/piyushmaurya6/wincrate">
+          View Source on GitHub
+        </a>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card" style="--i:0;">
+          <div class="kicker">Zero Target Runtime</div>
+          <div class="title">Built-in .NET 4.x</div>
+          <div class="desc">Compiles native setup wizards with Windows' built-in <code class="mono">csc.exe</code> — zero dependencies on the target PC.</div>
+        </div>
+        <div class="metric-card" style="--i:1;">
+          <div class="kicker">Memory Footprint</div>
+          <div class="title">&lt; 32 MB Install RAM</div>
+          <div class="desc">Zero-copy <code class="mono">SubStream</code> PE-overlay streams multi-GB apps in 64 KB chunks cleanly.</div>
+        </div>
+        <div class="metric-card" style="--i:2;">
+          <div class="kicker">Smart Isolation</div>
+          <div class="title">Vendor Narrowing</div>
+          <div class="desc">Isolates exact app folders &amp; <code class="mono">%APPDATA%</code> configs while filtering browser/GPU caches.</div>
+        </div>
+        <div class="metric-card" style="--i:3;">
+          <div class="kicker">Safety First</div>
+          <div class="title">Service Guardrails</div>
+          <div class="desc">Flags Ring-0 drivers or Windows services upfront before you build a crate.</div>
+        </div>
+      </div>
+
+      <div class="hero-banner-wrap">
+        <img src="assets/hero-banner.svg" alt="WinCrate Offline Windows Software Repackager Overview" />
+      </div>
+    </section>
+
+    <section id="film">
+      <div class="sec-head">
+        <div>
+          <h2>See WinCrate in Action</h2>
+          <p>30-second product film covering discovery, AppData/Registry tokenization, PE overlay streaming, and silent CLI provisioning.</p>
+        </div>
+        <a class="btn btn-ghost" style="height:36px;padding:0 14px;font-size:13px;" href="https://github.com/piyushmaurya6/wincrate/releases/latest/download/wincrate-launch.mp4">Download 1080p MP4</a>
+      </div>
+      <div class="video-shell">
+        <video controls playsinline preload="metadata" poster="assets/screenshot-workbench.png">
+          <source src="media/wincrate-launch.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </section>
+
+    <section id="workbench">
+      <div class="sec-head">
+        <div>
+          <h2>Workbench, Guardrails &amp; Binary Architecture</h2>
+          <p>Switch tabs below to inspect the live 3-column UI, driver guardrails, and <code class="mono">WCRATE01</code> PE binary diagrams.</p>
+        </div>
+      </div>
+
+      <div id="wc-tabs" class="tab-row"></div>
+
+      <div class="preview-frame">
+        <img id="wc-preview-img" src="assets/screenshot-workbench.png" alt="WinCrate 3-Column Workbench" />
+        <div class="preview-caption">
+          <strong id="wc-preview-title" style="color:var(--ink);">3-Column Shell Command Board</strong>
+          <span id="wc-preview-desc">Installed Windows software on the left, live footprint &amp; AppData/Registry ledger in the center, built installers on the right.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="sec-head">
+        <div>
+          <h2>How WinCrate Engineers Standalone Installers</h2>
+          <p>Built cleanly from Windows APIs — no bloated runtime frameworks, no 2 GB managed resource limits.</p>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <span class="pillar-tag mono">01 · DISCOVERY</span>
+          <h3>Sub-Second Registry Scan</h3>
+          <p>Scans 64-bit, <code class="mono">WOW6432Node</code>, and <code class="mono">HKCU</code> Uninstall Registry hives alongside Start Menu and Desktop <code class="mono">.lnk</code> shortcuts in under a second.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-tag mono">02 · ISOLATION</span>
+          <h3>AppData &amp; Cache Filtering</h3>
+          <p>Optionally packs <code class="mono">%APPDATA%</code> and <code class="mono">%LOCALAPPDATA%</code> settings while automatically stripping Chromium caches, shader caches, and temp bloat.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-tag mono">03 · TOKENIZATION</span>
+          <h3>Dynamic Registry Rewriting</h3>
+          <p>Rewrites user-specific strings (<code class="mono">C:\Users\Alice\...</code>) into <code class="mono">{{USER_PROFILE}}</code> and <code class="mono">{{INSTALL_DIR}}</code> tokens, restoring cleanly on any target PC.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-tag mono">04 · COMPILER</span>
+          <h3>Zero-Tool <code class="mono">csc.exe</code> Compilation</h3>
+          <p>Compiles a DPI-aware C# WinForms Setup Wizard and native <code class="mono">Uninstall.exe</code> directly using Windows' built-in .NET 4.x compiler.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-tag mono">05 · STREAMING</span>
+          <h3>Bounded <code class="mono">WCRATE01</code> Overlay</h3>
+          <p>Appends a <code class="mono">ZIP_DEFLATED</code> payload + 16-byte footer directly after the PE binary so even 4 GB+ software installs cleanly without memory spikes.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-tag mono">06 · IDENTITY</span>
+          <h3>Win32 <code class="mono">.ico</code> Stamping</h3>
+          <p>Extracts multi-resolution icons directly from target PE resources via <code class="mono">PrivateExtractIconsW</code> so every generated installer carries the real app icon.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="sec-head">
+        <div>
+          <h2>Why WinCrate vs. Alternatives</h2>
+          <p>Designed specifically for extracting and transferring already-installed desktop apps offline.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool / Category</th>
+              <th>License</th>
+              <th>Extracts Installed Apps</th>
+              <th>100% Offline Target</th>
+              <th>Single Shareable .exe</th>
+              <th>AppData + Path Rewrite</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-highlight">
+              <td>WinCrate</td>
+              <td><span class="badge-yes">MIT Open Source</span></td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes (cache-filtered)</td>
+            </tr>
+            <tr>
+              <td>Winget Export / UniGetUI</td>
+              <td>Open Source</td>
+              <td>Lists IDs only</td>
+              <td>No (re-downloads)</td>
+              <td>No (.json list)</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Inno Setup / NSIS / WiX</td>
+              <td>Open Source</td>
+              <td>Manual hunt</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Manual scripting</td>
+            </tr>
+            <tr>
+              <td>MSIX Packaging Tool / Cameyo</td>
+              <td>Proprietary</td>
+              <td>Clean VM capture only</td>
+              <td>Yes</td>
+              <td>.msix / virtualized</td>
+              <td>Fresh install only</td>
+            </tr>
+            <tr>
+              <td>PickMeApp</td>
+              <td>Commercial</td>
+              <td>Yes</td>
+              <td>Partial</td>
+              <td>Proprietary / Pro</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>EaseUS PCTrans / CloneApp</td>
+              <td>Commercial / Backup</td>
+              <td>Yes / Config only</td>
+              <td>Needs suite / Yes</td>
+              <td>No</td>
+              <td>Paid / Config only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cli">
+      <div class="sec-head">
+        <div>
+          <h2>Silent &amp; Automated Provisioning CLI</h2>
+          <p>Every generated <code class="mono">&lt;App&gt;_Setup.exe</code> works both with a GUI wizard and headlessly in scripts.</p>
+        </div>
+      </div>
+
+      <div class="cli-box">
+        <div class="cli-item">
+          <div>
+            <div class="cli-comment"># Silent install to default %LOCALAPPDATA%\Programs\&lt;App&gt; with shortcuts &amp; uninstaller</div>
+            <div class="cli-code mono">.\Blender_4.5.4_Setup.exe --silent</div>
+          </div>
+          <button class="copy-btn" data-copy=".\Blender_4.5.4_Setup.exe --silent" type="button">Copy</button>
+        </div>
+        <div class="cli-item">
+          <div>
+            <div class="cli-comment"># Custom directory without creating Desktop or Start Menu shortcuts</div>
+            <div class="cli-code mono">.\Blender_4.5.4_Setup.exe --silent --dir="D:\Apps\Blender" --no-shortcuts</div>
+          </div>
+          <button class="copy-btn" data-copy='.\Blender_4.5.4_Setup.exe --silent --dir="D:\Apps\Blender" --no-shortcuts' type="button">Copy</button>
+        </div>
+        <div class="cli-item">
+          <div>
+            <div class="cli-comment"># Portable extraction only (skip Registry writes and Uninstall registration)</div>
+            <div class="cli-code mono">.\Blender_4.5.4_Setup.exe --silent --dir="E:\PortableApps\Blender" --no-shortcuts --no-registry --no-uninstaller</div>
+          </div>
+          <button class="copy-btn" data-copy='.\Blender_4.5.4_Setup.exe --silent --dir="E:\PortableApps\Blender" --no-shortcuts --no-registry --no-uninstaller' type="button">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="sec-head">
+        <div>
+          <h2>Download WinCrate v1.0.0</h2>
+          <p>Zero Python, zero .NET SDK required — ready for Windows 10 &amp; 11 (x64).</p>
+        </div>
+      </div>
+
+      <div class="dl-grid">
+        <div class="dl-box">
+          <span class="mono" style="font-size:12px;color:var(--accent);font-weight:700;">RECOMMENDED · 11.8 MB</span>
+          <h3>WinCrate Setup Installer</h3>
+          <p>Native Setup Wizard (packaged by WinCrate itself) installing Desktop &amp; Start Menu shortcuts and Windows <code class="mono">Uninstall.exe</code>.</p>
+          <a class="btn btn-primary" href="https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_1.0.0_Setup.exe">Download WinCrate_1.0.0_Setup.exe</a>
+        </div>
+        <div class="dl-box">
+          <span class="mono" style="font-size:12px;color:var(--green);font-weight:700;">PORTABLE · 11.4 MB</span>
+          <h3>WinCrate Portable Executable</h3>
+          <p>Single-file executable you can keep on any USB drive — copy anywhere, double-click, and start creating crates offline.</p>
+          <a class="btn btn-ghost" href="https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_Portable.exe">Download WinCrate_Portable.exe</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>WinCrate v1.0.0 — MIT License · Built by Piyush Maurya</span>
+      <span>
+        <a href="https://github.com/piyushmaurya6/wincrate">GitHub Repo</a> ·
+        <a href="https://github.com/piyushmaurya6/wincrate/releases">Releases</a> ·
+        <a href="https://piyushmaurya6.github.io/fluxget/">FluxGet</a> ·
+        <a href="https://piyushmaurya6.github.io/winflow/">WinFlow</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    const SHOWCASE = [
+      {
+        id: "workbench",
+        label: "3-Column Workbench",
+        img: "assets/screenshot-workbench.png",
+        title: "3-Column Shell Command Board",
+        desc: "Installed Windows software on the left, live footprint & AppData/Registry ledger in the center, built installers on the right."
+      },
+      {
+        id: "guard",
+        label: "Service & Driver Guard",
+        img: "assets/screenshot-service-guard.png",
+        title: "Automatic Compatibility Guardrails",
+        desc: "Flags Ring-0 kernel drivers and background Windows services upfront before packaging."
+      },
+      {
+        id: "pipeline",
+        label: "4-Stage Pipeline",
+        img: "assets/architecture-pipeline.svg",
+        title: "End-to-End 4-Stage Repackaging Architecture",
+        desc: "Registry discovery, vendor isolation, Registry path tokenization, and csc.exe + WCRATE01 compilation."
+      },
+      {
+        id: "binary",
+        label: "WCRATE01 Binary Format",
+        img: "assets/pe-binary-layout.svg",
+        title: "Zero-Copy PE-Overlay Binary Layout",
+        desc: "Embeds a multi-GB ZIP_DEFLATED stream after the native WinForms stub via a 16-byte footer."
+      }
+    ];
+
+    const tabsEl = document.getElementById("wc-tabs");
+    const imgEl = document.getElementById("wc-preview-img");
+    const titleEl = document.getElementById("wc-preview-title");
+    const descEl = document.getElementById("wc-preview-desc");
+    let activeId = "workbench";
+
+    function renderTabs() {
+      tabsEl.innerHTML = SHOWCASE.map((item) => `
+        <button type="button" class="tab-pill ${item.id === activeId ? "active" : ""}" data-tab-target="${item.id}">
+          ${item.label}
+        </button>
+      `).join("");
+      tabsEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeId = btn.dataset.tabTarget;
+          const found = SHOWCASE.find((s) => s.id === activeId);
+          if (found) {
+            imgEl.src = found.img;
+            imgEl.alt = found.title;
+            titleEl.textContent = found.title;
+            descEl.textContent = found.desc;
+          }
+          renderTabs();
+        });
+      });
+    }
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-copy") || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+
+    renderTabs();
+  </script>
+</body>
+</html>
