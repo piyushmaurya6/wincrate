@@ -54,12 +54,12 @@ On Android, utilities like **APK Extractor** let you grab an already-installed a
 
 ## Download for Windows (Zero Python Required)
 
-Grab either standalone executable from [**GitHub Releases (`v1.0.0`)**](https://github.com/piyushmaurya6/wincrate/releases/latest) — neither requires Python, `.NET SDK`, or internet access on your PC or the recipient's PC:
+Grab either standalone executable from [**GitHub Releases (`v1.1.0`)**](https://github.com/piyushmaurya6/wincrate/releases/latest) — neither requires Python, `.NET SDK`, or internet access on your PC or the recipient's PC:
 
 | Package | Size | Best For | Direct Link |
 | :--- | :--- | :--- | :--- |
 | **`WinCrate_Portable.exe`** | `11.4 MB` | **Copy & double-click anywhere** — single-file portable executable; unpacks its self-contained runtime once on first launch and opens immediately thereafter. | [**Download Portable `.exe`**](https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_Portable.exe) |
-| **`WinCrate_1.0.0_Setup.exe`** | `11.8 MB` | **Permanent desktop install** — native Setup Wizard (built by WinCrate itself) with Desktop & Start Menu shortcuts and Windows `Uninstall.exe`. | [**Download Setup `.exe`**](https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_1.0.0_Setup.exe) |
+| **`WinCrate_1.1.0_Setup.exe`** | `11.8 MB` | **Permanent desktop install** — native Setup Wizard (built by WinCrate itself) with built-in GitHub Releases auto-updater, Desktop & Start Menu shortcuts, and Windows `Uninstall.exe`. | [**Download Setup `.exe`**](https://github.com/piyushmaurya6/wincrate/releases/latest/download/WinCrate_1.1.0_Setup.exe) |
 
 ---
 
@@ -149,7 +149,7 @@ python app.py
 
 ### Build Shareable Standalone `.exe` Distributables
 
-To compile both `WinCrate_Portable.exe` (single-file portable app) and `WinCrate_1.0.0_Setup.exe` (full Setup Wizard installer) with an isolated embedded Python + Edge WebView2 runtime:
+To compile both `WinCrate_Portable.exe` (single-file portable app) and `WinCrate_1.1.0_Setup.exe` (full Setup Wizard installer) with an isolated embedded Python + Edge WebView2 runtime:
 
 ```powershell
 python build_standalone.py
@@ -168,7 +168,7 @@ python app.py --self-test
 ```text
 wincrate/
 ├── app.py                        # Desktop WebView2 entrypoint (+ browser fallback & --self-test)
-├── build_standalone.py           # Builds zero-Python WinCrate_Portable.exe & WinCrate_1.0.0_Setup.exe
+├── build_standalone.py           # Builds zero-Python WinCrate_Portable.exe & WinCrate_1.1.0_Setup.exe
 ├── DESIGN.md                     # Linen-press design system tokens, contrast ratios & layout spec
 ├── requirements.txt              # Python runtime dependencies (pywebview, pythonnet, Pillow)
 ├── pyproject.toml                # Package metadata

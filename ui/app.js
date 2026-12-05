@@ -78,7 +78,14 @@
     buildBtnLabel: document.getElementById('build-btn-label'),
 
     openOutputBtn: document.getElementById('open-output-btn'),
-    crateList: document.getElementById('crate-list')
+    crateList: document.getElementById('crate-list'),
+    updatesBtn: document.getElementById('updates-btn'),
+    updatesBtnLabel: document.getElementById('updates-btn-label'),
+    updateBanner: document.getElementById('update-banner'),
+    updateBannerTitle: document.getElementById('update-banner-title'),
+    updateBannerDesc: document.getElementById('update-banner-desc'),
+    updateDownloadBtn: document.getElementById('update-download-btn'),
+    updateDismissBtn: document.getElementById('update-dismiss-btn')
   };
 
   function formatBytes(bytes) {
@@ -562,6 +569,23 @@
       loadApps(true);
     });
 
+    if (els.updatesBtn) {
+      els.updatesBtn.addEventListener('click', function () {
+        checkForUpdates(true, true);
+      });
+    }
+    if (els.updateDismissBtn && els.updateBanner) {
+      els.updateDismissBtn.addEventListener('click', function () {
+        els.updateBanner.hidden = true;
+      });
+    }
+    if (els.updateDownloadBtn) {
+      els.updateDownloadBtn.addEventListener('click', function () {
+        var upd = state.latestUpdate || {};
+        apiPost('/api/updates/open', { url: upd.installer_url || upd.release_url || '' });
+      });
+    }
+
     els.outputDirBtn.addEventListener('click', function () {
       apiPost('/api/pick-folder', { kind: 'output', initial_dir: state.outputDir })
         .then(function (res) {
@@ -698,6 +722,45 @@
     });
   }
 
+  function checkForUpdates(force, showFeedbackIfUpToDate) {
+    if (force && els.updatesBtnLabel) {
+      els.updatesBtnLabel.textContent = 'Checking...';
+    }
+    apiGet('/api/updates/check?force=' + (force ? '1' : '0'))
+      .then(function (res) {
+        var upd = res.update || {};
+        state.latestUpdate = upd;
+        if (upd.update_available) {
+          if (els.updatesBtn) els.updatesBtn.classList.add('btn--update-ready');
+          if (els.updatesBtnLabel) els.updatesBtnLabel.textContent = 'Update v' + upd.latest_version;
+          if (els.updateBanner) {
+            els.updateBanner.hidden = false;
+            els.updateBannerTitle.textContent = 'WinCrate v' + upd.latest_version + ' available';
+            els.updateBannerDesc.textContent = 'Running v' + (upd.current_version || '1.1.0') + ' — download the latest GitHub release installer.';
+            els.updateDownloadBtn.hidden = false;
+          }
+        } else {
+          if (els.updatesBtn) els.updatesBtn.classList.remove('btn--update-ready');
+          if (els.updatesBtnLabel) els.updatesBtnLabel.textContent = 'Updates';
+          if (showFeedbackIfUpToDate && els.updateBanner) {
+            els.updateBanner.hidden = false;
+            els.updateDownloadBtn.hidden = true;
+            if (upd.status === 'error') {
+              els.updateBannerTitle.textContent = 'Update check unavailable';
+              els.updateBannerDesc.textContent = upd.error || 'Could not reach GitHub Releases.';
+            } else {
+              els.updateBannerTitle.textContent = 'WinCrate is up to date';
+              els.updateBannerDesc.textContent = 'Running latest v' + (upd.current_version || '1.1.0') + ' from GitHub.';
+            }
+          }
+        }
+      })
+      .catch(function () {
+        if (els.updatesBtnLabel) els.updatesBtnLabel.textContent = 'Updates';
+      });
+  }
+
   bindEvents();
   loadApps(false);
+  checkForUpdates(false, false);
 })();

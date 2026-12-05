@@ -57,8 +57,28 @@
           </svg>
           <span>Rescan</span>
         </button>
+
+        <button id="updates-btn" type="button" class="btn btn--secondary ui-press ui-focus" title="Check GitHub Releases for WinCrate updates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m16 12-4-4-4 4"/>
+            <path d="M12 16V8"/>
+          </svg>
+          <span id="updates-btn-label">Updates</span>
+        </button>
       </div>
     </header>
+
+    <div id="update-banner" class="update-banner" hidden>
+      <div class="update-banner__text">
+        <strong id="update-banner-title">Update check</strong>
+        <span id="update-banner-desc">Checking GitHub Releases...</span>
+      </div>
+      <div class="update-banner__actions">
+        <button id="update-download-btn" type="button" class="btn btn--sm btn--primary ui-press ui-press--on-dark ui-focus" hidden><span>Download update</span></button>
+        <button id="update-dismiss-btn" type="button" class="btn btn--sm btn--secondary ui-press ui-focus"><span>Dismiss</span></button>
+      </div>
+    </div>
 
     <!-- 3-Queue Shell Command Board -->
     <main class="board">

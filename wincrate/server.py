@@ -7,14 +7,18 @@ import mimetypes
 import os
 import subprocess
 import threading
+import time
 import urllib.parse
+import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
+from . import __version__
 from .builder import BuildRequest, PackageBuilder, get_free_bytes
 from .scanner import SoftwareScanner
+from .updater import check_github_release
 
 
 def pick_folder_dialog(title: str = "Select folder", initial_dir: str = "") -> Optional[str]:
@@ -72,7 +76,16 @@ class WinCrateAppContext:
         self.builder = PackageBuilder(self.scanner)
         self.scan_lock = threading.Lock()
         self.cached_apps: Optional[list[Dict[str, Any]]] = None
+        self.cached_update: Optional[Dict[str, Any]] = None
         self.webview_folder_picker: Optional[Callable[[str, str], Optional[str]]] = None
+
+    def get_update_info(self, force: bool = False) -> Dict[str, Any]:
+        cached = self.cached_update
+        if not force and cached and (time.time() - float(cached.get("checked_at") or 0)) < 1800:
+            return dict(cached)
+        info = check_github_release(current_version=__version__)
+        self.cached_update = dict(info)
+        return info
 
     def get_apps(self, force_refresh: bool = False) -> list[Dict[str, Any]]:
         with self.scan_lock:
@@ -120,11 +133,17 @@ def make_handler(ctx: WinCrateAppContext):
                 if route == "/api/state":
                     self._send_json(
                         {
+                            "version": __version__,
                             "output_dir": ctx.builder.output_dir,
                             "output_free_bytes": get_free_bytes(ctx.builder.output_dir),
                             "packages": ctx.builder.list_built_packages(),
                         }
                     )
+                    return
+
+                if route == "/api/updates/check":
+                    force = qs.get("force", ["0"])[0] == "1"
+                    self._send_json({"update": ctx.get_update_info(force=force)})
                     return
 
                 if route == "/api/apps":
@@ -290,6 +309,19 @@ def make_handler(ctx: WinCrateAppContext):
                     path = str(body.get("path", "")).strip()
                     ok = reveal_in_explorer(path)
                     self._send_json({"ok": ok})
+                    return
+
+                if route == "/api/updates/open":
+                    url = str(body.get("url", "")).strip()
+                    if not url:
+                        info = ctx.get_update_info(force=False)
+                        url = str(info.get("installer_url") or info.get("release_url") or "")
+                    parsed_u = urllib.parse.urlparse(url)
+                    if parsed_u.scheme not in ("http", "https"):
+                        self._send_json({"error": "Invalid update URL."}, status=400)
+                        return
+                    webbrowser.open(url)
+                    self._send_json({"ok": True, "url": url})
                     return
 
                 self._send_json({"error": "Unknown API endpoint."}, status=404)
