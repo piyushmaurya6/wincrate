@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#B53E19"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#D15F38" stroke-width="2"/>
+  <!-- Crisp isometric software crate in warm linen -->
+  <path d="M51 22.8C51 21.1 50.1 19.6 48.6 18.7L34.4 10.6C32.9 9.7 31.1 9.7 29.6 10.6L15.4 18.7C13.9 19.6 13 21.1 13 22.8V41.2C13 42.9 13.9 44.4 15.4 45.3L29.6 53.4C31.1 54.3 32.9 54.3 34.4 53.4L48.6 45.3C50.1 44.4 51 42.9 51 41.2V22.8Z" stroke="#FAF8F5" stroke-width="4.2" stroke-linejoin="round"/>
+  <path d="M14.2 21.3L32 31.5L49.8 21.3" stroke="#FAF8F5" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 53V31.5" stroke="#FAF8F5" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M23.2 15.6L40.8 25.8" stroke="#F6E6DF" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
